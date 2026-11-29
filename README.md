@@ -6,8 +6,8 @@ Simple maintenance mode for block themes. Shows a maintenance template to logged
 
 ## Requirements
 
-- WordPress 6.6+
-- PHP 7.3+
+- WordPress 6.7+
+- PHP 7.4+
 - A block theme
 
 ## Installation
@@ -17,63 +17,71 @@ Simple maintenance mode for block themes. Shows a maintenance template to logged
 
 ## Usage
 
-1. Create a maintenance template using one of these methods:
-   - In the Site Editor (Appearance > Editor > Templates), create a new template named "maintenance"
-   - Add a `maintenance.html` file to your theme's `/templates/` folder
-2. Go to Settings > Maintenance Mode
-3. Configure your options and enable maintenance mode
+1. Go to **Settings > Planned Outage**
+2. Optionally customize the Maintenance template with **Customize in Site Editor**
+3. Choose a mode and save
+
+### Maintenance template
+
+The plugin registers a default `planned-outage//maintenance` template. It is overridden, in order of priority, by:
+
+1. A customized copy saved in the Site Editor
+2. A `templates/maintenance.html` file in the active theme
+3. The plugin default
 
 ### Options
 
-- **Enable Maintenance Mode** - Activate maintenance mode for logged-out visitors
-- **Scheduled Outage Window** - Set a start and end date/time (in the site timezone) and maintenance mode activates and deactivates automatically; works alongside the manual toggle
-- **Expected Duration** - Set the Retry-After header value (30 minutes to 1 day) to tell search engines when to check back, or select Pre-Launch for sites that aren't live yet; during a scheduled window the header automatically reflects the time remaining
-- **Search Engine Access** - Allow search engine bots to bypass maintenance mode and continue crawling your site
-- **Bypass Link** - Generate a secret URL that lets non-logged-in users browse the site during maintenance
+- **Maintenance mode**: Disabled, Enabled (on now) or Scheduled (on during a window)
+- **Outage window**: start and end date/time in the site timezone, for Scheduled mode
+- **Expected duration**: the Retry-After header value for Enabled mode (30 minutes to 1 day), or Pre-Launch for sites that aren't live yet. In Scheduled mode the header counts down to the end time automatically.
+- **Let search engines crawl the site**: verified crawlers see the live site
+- **Bypass link**: a secret URL that lets non-logged-in users browse the site
 
-### SEO Recommendations
+### What visitors get
 
-- **Under 2 hours:** Default settings are fine
-- **2-24 hours:** Consider enabling search engine access
-- **Over 1 day:** Always enable search engine access to prevent pages from being removed from search indexes
+- Logged-out visitors see the maintenance template with a `503` and `Retry-After` on **every URL**. There are no redirects.
+- Logged-in users, people with a valid bypass cookie and verified crawlers (if enabled) see the real site. These responses send no-cache headers.
+- In **pre-launch** mode, anonymous REST API requests and feeds return `503`, and core sitemaps are disabled.
 
-### Pre-Launch Mode
+### SEO recommendations
 
-Select "Pre-Launch (indefinite)" from the Expected Duration dropdown when your site isn't live yet. This disables duration tracking, admin duration warnings, the Retry-After header, and the SEO recommendations card.
+- **Under 2 hours:** default settings are fine
+- **2-24 hours:** consider enabling search engine access
+- **Over 1 day:** always enable search engine access to prevent pages being dropped from search indexes
 
-### Bypass Link
+### Crawler verification
 
-When enabled, a unique URL with a secret token is generated (e.g. `https://yoursite.com/?pobt_bypass=<token>`). Share this link with anyone who needs to preview the site during maintenance. A 12-hour cookie is set on first visit so they can navigate freely without needing the token on every page.
+When search engine access is on, Google, Bing, Apple, Yandex and Baidu crawlers are verified with a forward-confirmed reverse DNS lookup. The hostname must belong to the crawler's published domain and must resolve back to the requesting IP. Results are cached per IP for 24 hours. Behind a proxy or CDN, return the real client IP via the `pobt_client_ip` filter.
 
-You can regenerate the link at any time to invalidate the previous one.
+### Scheduled outage windows
 
-### When Enabled
+Times are entered in the site timezone and stored as UTC. The window is checked on every request, so activation and deactivation are exact and never depend on WP-Cron. Cron is used only for best-effort cache purging at the window boundaries.
 
-- Logged-out visitors see the maintenance template with a 503 status
-- Logged-in users can browse the site normally
-- Search engine bots can optionally bypass maintenance mode
-- Non-logged-in users with a valid bypass link can browse the site normally
-- An admin bar notice indicates maintenance mode is active
-- A warning appears after 3 days if maintenance mode is still enabled (except in pre-launch mode)
+### WordPress core updates
 
-### Scheduled Outage Windows
+The maintenance template cannot be shown during real WordPress core/plugin/theme updates. WordPress creates a `.maintenance` file and ends those requests before any plugin code loads, showing its built-in maintenance screen instead. Those windows last at most 10 minutes.
 
-Set a start and end date/time on the settings page to schedule maintenance in advance. Times are entered in the site timezone and stored as UTC. The window is checked on every request, so activation and deactivation are exact and never depend on WP-Cron — cron is used only for best-effort cache flushing at the window boundaries. Expired windows remain visible on the settings page for reference and can be overwritten with new dates.
+### Cache compatibility
 
-### WordPress Core Updates
+Detected and purged automatically whenever maintenance settings change: Surge, WP Super Cache, W3 Total Cache, WP Fastest Cache, LiteSpeed Cache, WP Rocket, SiteGround Optimizer, Breeze, Hummingbird, WP Engine and Kinsta. There is also a fallback that detects an `advanced-cache.php` drop-in or a populated `wp-content/cache/` directory.
 
-The maintenance template cannot be shown during real WordPress core/plugin/theme updates. WordPress creates a `.maintenance` file and ends those requests before any plugin code loads, showing its built-in maintenance screen instead. This is a WordPress load-order constraint, not a plugin limitation — no plugin can render a block template at that point. Those windows last at most 10 minutes.
+Server-level caches (Nginx FastCGI cache, Varnish, Cloudflare, etc.) may need purging manually, or via the `pobt_flush_caches` action.
 
-### Cache Compatibility
+### Hooks
 
-Full-page caching plugins can interfere with maintenance mode by serving cached pages to visitors instead of the maintenance template. The plugin includes built-in detection and handling for this:
+| Hook | Type | Purpose |
+|---|---|---|
+| `pobt_flush_caches` | action | Fires after known caches are purged; purge your own here |
+| `pobt_cache_plugins` | filter | Add or change cache integrations |
+| `pobt_search_engine_bots` | filter | User-agent token => allowed rDNS hostname suffixes |
+| `pobt_client_ip` | filter | Client IP used for crawler verification |
+| `pobt_prelaunch_rest_allowed_routes` | filter | REST route prefixes that stay public in pre-launch |
+| `pobt_duration_warning_days` | filter | Days before the long-maintenance admin warning (default 3) |
 
-- **Automatic detection** of popular cache plugins (Surge, WP Super Cache, W3 Total Cache, WP Fastest Cache, LiteSpeed Cache, WP Rocket) with a fallback that detects any active `advanced-cache.php` dropin or populated `wp-content/cache/` directory
-- **Admin warning** displayed on the settings page when a cache plugin is detected and maintenance mode is enabled
-- **Automatic cache flushing** when settings are saved, ensuring the maintenance page is served immediately
-- **No-cache headers** sent on all bypass responses (logged-in users, bypass link, search engine bots) to prevent reverse proxies from caching a normal page and serving it to all visitors
+### REST API and abilities
 
-**Note:** Server-level caches (Nginx FastCGI cache, Varnish, Cloudflare, etc.) operate outside of WordPress and cannot be detected or flushed by the plugin. The no-cache headers should prevent most reverse proxies from caching bypass responses, but if maintenance mode stops working, you may need to flush your server-level cache manually.
+- `GET|POST /wp-json/planned-outage/v1/settings`, `POST /bypass/regenerate`, `POST /tracking/reset` (all require `manage_options`)
+- On WordPress 6.9+, abilities in the `planned-outage` category: `get-status`, `enable`, `disable`, `schedule`, `clear-schedule`
 
 ## Development
 
@@ -106,12 +114,34 @@ Local site: http://localhost:8888
 Username: `admin`
 Password: `password`
 
+### Building the settings screen
+
+```bash
+npm run build   # production build into build/
+npm run start   # watch mode
+```
+
 ### Linting
 
 ```bash
-# Check for coding standards issues
-composer lint
+npm run lint       # PHP (phpcs) + JS
+npm run lint:css
+composer format    # auto-fix PHP
+```
 
-# Auto-fix coding standards issues
-composer format
+### Tests
+
+PHPUnit runs inside wp-env:
+
+```bash
+npx wp-env start
+npm run test:php
+```
+
+If ports 8888/8889 are taken by another wp-env project, start this one with `WP_ENV_PORT=8890 WP_ENV_TESTS_PORT=8891 npx wp-env start`.
+
+### Release zip
+
+```bash
+npm run plugin-zip
 ```

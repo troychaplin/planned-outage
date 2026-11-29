@@ -6,12 +6,24 @@
 		"https://downloads.wordpress.org/plugin/plugin-check.zip",
 		"https://downloads.wordpress.org/plugin/wordpress-beta-tester.zip"
 	],
-	"themes": ["https://downloads.wordpress.org/theme/twentytwentyfive.zip"],
+	"themes": [
+		"https://downloads.wordpress.org/theme/twentytwentyfive.zip"
+	],
 	"config": {
 		"WP_DEBUG": true,
 		"WP_DEBUG_LOG": true,
 		"WP_DEBUG_DISPLAY": true,
 		"SCRIPT_DEBUG": true,
 		"WP_DEVELOPMENT_MODE": "all"
+	},
+	"env": {
+		"tests": {
+			"plugins": [
+				"."
+			],
+			"themes": [
+				"https://downloads.wordpress.org/theme/twentytwentyfive.zip"
+			]
+		}
 	}
 }

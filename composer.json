@@ -1,19 +1,24 @@
 {
 	"name": "troychaplin/planned-outage",
-	"version": "1.0.0",
-	"description": "Simple maintenance mode for block themes. Create a templates/maintenance.html in your theme.",
+	"description": "Simple maintenance mode for block themes, with scheduling, bypass links and a bundled Maintenance template.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"require-dev": {
-		"wp-coding-standards/wpcs": "^3.4.1"
+		"wp-coding-standards/wpcs": "^3.4.1",
+		"phpunit/phpunit": "^9.6",
+		"yoast/phpunit-polyfills": "^4.0"
 	},
 	"config": {
 		"allow-plugins": {
 			"dealerdirect/phpcodesniffer-composer-installer": true
+		},
+		"platform": {
+			"php": "7.4"
 		}
 	},
 	"scripts": {
 		"format": "phpcbf",
-		"lint": "phpcs"
+		"lint": "phpcs",
+		"test": "phpunit"
 	}
 }

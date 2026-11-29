@@ -3,3 +3,17 @@
 
 # Dependency directories
 node_modules/
+
+# Build output (shipped in release zips only)
+build/
+
+# Release zip
+*.zip
+
+# Tests
+.phpunit.result.cache
+.phpunit.cache/
+.wp-env.override.json
+
+# Composer dependencies (dev tooling only; install with composer install)
+vendor/

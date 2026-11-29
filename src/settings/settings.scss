@@ -1,0 +1,63 @@
+.pobt-settings {
+	max-width: 760px;
+	margin-top: 16px;
+
+	.components-notice {
+		margin: 0;
+	}
+
+	.pobt-seo-list {
+		list-style: disc;
+		margin: 0 0 12px 20px;
+		line-height: 1.8;
+	}
+
+	.pobt-bypass {
+		padding: 12px 16px;
+		background: #f6f7f7;
+		border-left: 4px solid var(--wp-admin-theme-color, #3858e9);
+	}
+
+	.pobt-has-error .components-base-control__help {
+		color: #cc1818;
+	}
+}
+
+.pobt-date-picker {
+	padding: 8px;
+	min-width: 280px;
+}
+
+.pobt-snackbars {
+	position: fixed;
+	bottom: 24px;
+	left: 184px;
+	z-index: 100000;
+
+	.folded & {
+		left: 60px;
+	}
+
+	@media (max-width: 782px) {
+		left: 16px;
+		right: 16px;
+	}
+}
+
+.pobt-settings {
+
+	.pobt-card-title {
+		margin: 0;
+		font-size: 15px;
+		font-weight: 600;
+	}
+
+	.pobt-muted {
+		margin: 0;
+		color: #757575;
+	}
+
+	p {
+		margin: 0;
+	}
+}

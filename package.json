@@ -1,15 +1,35 @@
 {
 	"name": "planned-outage",
-	"version": "1.4.0",
-	"description": "Simple maintenance mode for block themes. Create a templates/maintenance.html in your theme.",
+	"version": "2.0.0",
+	"description": "Simple maintenance mode for block themes, with scheduling, bypass links and a bundled Maintenance template.",
 	"author": "Troy Chaplin",
 	"license": "GPL-2.0-or-later",
 	"scripts": {
-		"lint": "composer run lint",
-		"format": "composer format",
+		"build": "wp-scripts build settings=./src/settings/index.js",
+		"start": "wp-scripts start settings=./src/settings/index.js",
+		"lint:js": "wp-scripts lint-js src",
+		"lint:css": "wp-scripts lint-style \"src/**/*.scss\"",
+		"lint:php": "composer run lint",
+		"lint": "npm run lint:php && npm run lint:js",
+		"format": "composer format && wp-scripts format src",
+		"test": "npm run test:php",
+		"test:php": "wp-env run tests-cli --env-cwd=wp-content/plugins/planned-outage vendor/bin/phpunit",
+		"plugin-zip": "npm run build && wp-scripts plugin-zip",
 		"prepare": "husky"
 	},
 	"devDependencies": {
+		"@wordpress/env": "^12.2.0",
+		"@wordpress/scripts": "^37.2.0",
 		"husky": "^9.1.7"
+	},
+	"files": [
+		"build",
+		"includes",
+		"templates",
+		"planned-outage.php",
+		"readme.txt"
+	],
+	"engines": {
+		"node": ">=22.22.2"
 	}
 }
