@@ -28,5 +28,8 @@
 		"templates",
 		"planned-outage.php",
 		"readme.txt"
-	]
+	],
+	"engines": {
+		"node": ">=22.22.2"
+	}
 }
