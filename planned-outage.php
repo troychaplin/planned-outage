@@ -3,7 +3,7 @@
  * Plugin Name:       Planned Outage for Block Themes
  * Description:       Simple maintenance mode for block themes. Activate, customize the Maintenance template in the Site Editor, and switch it on or schedule it.
  * Requires at least: 6.7
- * Requires PHP:      7.3
+ * Requires PHP:      7.4
  * Version:           2.0.0
  * Author:            Troy Chaplin
  * License:           GPL-2.0-or-later

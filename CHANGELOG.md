@@ -40,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Side effects (duration tracking, bypass key, cache purges, cron events) now hang off option update hooks, so they apply to changes from WP-CLI, REST and abilities too.
 - Deactivation keeps configuration and only turns maintenance off.
 - Code split into focused classes under `includes/`.
-- Requires WordPress 6.7.
+- Requires WordPress 6.7 and PHP 7.4.
 
 ### Fixed
 

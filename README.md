@@ -7,7 +7,7 @@ Simple maintenance mode for block themes. Shows a maintenance template to logged
 ## Requirements
 
 - WordPress 6.7+
-- PHP 7.3+
+- PHP 7.4+
 - A block theme
 
 ## Installation

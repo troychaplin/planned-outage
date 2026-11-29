@@ -14,3 +14,6 @@ build/
 .phpunit.result.cache
 .phpunit.cache/
 .wp-env.override.json
+
+# Composer dependencies (dev tooling only; install with composer install)
+vendor/
