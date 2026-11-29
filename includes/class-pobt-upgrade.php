@@ -51,10 +51,12 @@ class Pobt_Upgrade {
 	 * pobt_mode. Without this migration they would silently leave maintenance.
 	 */
 	private static function migrate_to_2() {
-		if ( false === get_option( 'pobt_mode' ) ) {
+		// An explicit default bypasses any default from register_setting(),
+		// so this really checks whether the option is stored.
+		if ( null === get_option( 'pobt_mode', null ) ) {
 			$has_schedule = absint( get_option( 'pobt_schedule_start', 0 ) ) && absint( get_option( 'pobt_schedule_end', 0 ) );
 
-			if ( get_option( 'pobt_enabled', false ) ) {
+			if ( get_option( 'pobt_enabled', null ) ) {
 				$mode = 'enabled';
 			} elseif ( $has_schedule ) {
 				$mode = 'scheduled';
@@ -62,8 +64,7 @@ class Pobt_Upgrade {
 				$mode = 'disabled';
 			}
 
-			// Write directly: option hooks are not registered yet, and the
-			// existing enabled_at timestamp must be preserved.
+			// Any existing pobt_enabled_at is preserved by the option hooks.
 			add_option( 'pobt_mode', $mode );
 		}
 

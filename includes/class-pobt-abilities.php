@@ -206,7 +206,7 @@ class Pobt_Abilities {
 						}
 						return $this->save_and_report( $payload );
 					},
-					'meta'             => $meta( false, true, true ),
+					'meta'             => $meta( false, false, true ),
 				)
 			)
 		);
@@ -221,7 +221,7 @@ class Pobt_Abilities {
 					'execute_callback' => function () {
 						return $this->save_and_report( array( 'mode' => 'disabled' ) );
 					},
-					'meta'             => $meta( false, true, true ),
+					'meta'             => $meta( false, false, true ),
 				)
 			)
 		);
@@ -251,7 +251,7 @@ class Pobt_Abilities {
 							)
 						);
 					},
-					'meta'             => $meta( false, true, true ),
+					'meta'             => $meta( false, false, true ),
 				)
 			)
 		);

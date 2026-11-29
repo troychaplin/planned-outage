@@ -153,9 +153,19 @@ class Pobt_Schedule {
 
 		foreach ( array( 'Y-m-d\TH:i:s', 'Y-m-d\TH:i', 'Y-m-d H:i:s', 'Y-m-d H:i' ) as $format ) {
 			$datetime = DateTimeImmutable::createFromFormat( '!' . $format, $value, wp_timezone() );
-			if ( false !== $datetime && $datetime->format( $format ) === $value ) {
-				return $datetime->getTimestamp();
+			if ( false === $datetime ) {
+				continue;
 			}
+
+			// Overflowing values (Feb 30, 25:00) parse with a warning; reject
+			// them rather than silently rolling over. A local time inside a DST
+			// gap parses cleanly and shifts forward.
+			$errors = DateTimeImmutable::getLastErrors();
+			if ( is_array( $errors ) && ( $errors['warning_count'] > 0 || $errors['error_count'] > 0 ) ) {
+				return 0;
+			}
+
+			return $datetime->getTimestamp();
 		}
 
 		// ISO 8601 / RFC 3339 with an explicit offset.

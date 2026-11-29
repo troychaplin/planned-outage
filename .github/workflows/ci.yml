@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+
+      - run: composer install --no-interaction --no-progress
+      - run: npm ci
+      - run: composer lint
+      - run: npm run lint:js
+      - run: npm run lint:css
+      - run: npm run build
+
+  phpunit:
+    name: PHPUnit (PHP ${{ matrix.php }}, WP ${{ matrix.wp }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '7.4'
+            wp: '6.7'
+          - php: '8.3'
+            wp: 'latest'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+
+      - run: composer install --no-interaction --no-progress
+      - run: npm ci
+
+      - name: Configure wp-env
+        run: |
+          if [ "${{ matrix.wp }}" = "latest" ]; then CORE='"https://wordpress.org/latest.zip"'; else CORE='"WordPress/WordPress#${{ matrix.wp }}"'; fi
+          echo "{ \"core\": $CORE, \"phpVersion\": \"${{ matrix.php }}\" }" > .wp-env.override.json
+          cat .wp-env.override.json
+
+      - run: npx wp-env start
+      - run: npm run test:php

@@ -18,7 +18,15 @@
 		"prepare": "husky"
 	},
 	"devDependencies": {
+		"@wordpress/env": "^12.2.0",
 		"@wordpress/scripts": "^37.2.0",
 		"husky": "^9.1.7"
-	}
+	},
+	"files": [
+		"build",
+		"includes",
+		"templates",
+		"planned-outage.php",
+		"readme.txt"
+	]
 }

@@ -165,6 +165,9 @@ class Pobt_Cache {
 	 * pages, and flushing it is expensive on large sites.
 	 */
 	public static function flush() {
+		self::$flush_queued = false;
+		remove_action( 'shutdown', array( __CLASS__, 'flush' ) );
+
 		foreach ( self::plugins() as $slug => $plugin ) {
 			if ( ! self::is_present( $plugin ) ) {
 				continue;

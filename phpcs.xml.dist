@@ -15,6 +15,21 @@
     <exclude-pattern>planned-outage.php</exclude-pattern>
   </rule>
 
+  <!-- Tests follow PHPUnit conventions (FooTest.php, self-describing test
+       method names) and set globals the WordPress test library requires. -->
+  <rule ref="Squiz.Commenting.FunctionComment.Missing">
+    <exclude-pattern>/tests/</exclude-pattern>
+  </rule>
+  <rule ref="WordPress.Files.FileName">
+    <exclude-pattern>/tests/</exclude-pattern>
+  </rule>
+  <rule ref="Generic.Files.OneObjectStructurePerFile">
+    <exclude-pattern>/tests/</exclude-pattern>
+  </rule>
+  <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+    <exclude-pattern>/tests/php/bootstrap.php</exclude-pattern>
+  </rule>
+
   <!-- How to scan -->
   <arg value="sp"/>
   <arg name="basepath" value="."/>

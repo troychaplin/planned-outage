@@ -142,9 +142,13 @@ class Pobt_Option_Hooks {
 
 	/**
 	 * Records when manual maintenance started (skipped for pre-launch).
+	 *
+	 * An existing timestamp is kept: leaving enabled mode always clears it,
+	 * so one that exists here was carried over deliberately (e.g. by the
+	 * 1.x migration).
 	 */
 	private function start_tracking() {
-		if ( $this->settings->get_retry_after() > 0 ) {
+		if ( $this->settings->get_retry_after() > 0 && ! get_option( 'pobt_enabled_at' ) ) {
 			update_option( 'pobt_enabled_at', time(), false );
 		}
 	}

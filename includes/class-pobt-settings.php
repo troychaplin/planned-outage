@@ -329,7 +329,8 @@ class Pobt_Settings {
 	 */
 	public function get_template() {
 		$templates = get_block_templates( array( 'slug__in' => array( 'maintenance' ) ) );
-		return ! empty( $templates ) ? $templates[0] : null;
+		// The result is not guaranteed to be zero-indexed.
+		return ! empty( $templates ) ? reset( $templates ) : null;
 	}
 
 	/**

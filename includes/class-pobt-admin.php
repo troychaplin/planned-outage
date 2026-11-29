@@ -125,6 +125,7 @@ class Pobt_Admin {
 				array( 'wp-components' ),
 				$asset['version']
 			);
+			wp_style_add_data( 'pobt-settings', 'rtl', 'replace' );
 		}
 
 		// Preload the initial state so the screen renders without a spinner.

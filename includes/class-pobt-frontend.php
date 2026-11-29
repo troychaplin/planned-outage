@@ -35,11 +35,11 @@ class Pobt_Frontend {
 	private $bots;
 
 	/**
-	 * Memoized result of visitor_is_exempt().
+	 * Memoized visitor_is_exempt() results, keyed by user ID.
 	 *
-	 * @var bool|null
+	 * @var array<int, bool>
 	 */
-	private $exempt = null;
+	private $exempt = array();
 
 	/**
 	 * Constructor.
@@ -70,15 +70,15 @@ class Pobt_Frontend {
 	 * @return bool
 	 */
 	private function visitor_is_exempt() {
-		if ( null !== $this->exempt ) {
-			return $this->exempt;
+		$user_id = get_current_user_id();
+
+		if ( ! isset( $this->exempt[ $user_id ] ) ) {
+			$this->exempt[ $user_id ] = $user_id > 0
+				|| $this->has_bypass_cookie()
+				|| ( get_option( 'pobt_allow_bots', false ) && $this->bots->is_verified_bot() );
 		}
 
-		$this->exempt = is_user_logged_in()
-			|| $this->has_bypass_cookie()
-			|| ( get_option( 'pobt_allow_bots', false ) && $this->bots->is_verified_bot() );
-
-		return $this->exempt;
+		return $this->exempt[ $user_id ];
 	}
 
 	/**
@@ -234,7 +234,7 @@ class Pobt_Frontend {
 		status_header( 503 );
 
 		$retry_after = $this->settings->current_retry_after();
-		if ( $retry_after > 0 ) {
+		if ( $retry_after > 0 && ! headers_sent() ) {
 			header( 'Retry-After: ' . $retry_after );
 		}
 	}

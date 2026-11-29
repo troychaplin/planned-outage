@@ -13,3 +13,4 @@ build/
 # Tests
 .phpunit.result.cache
 .phpunit.cache/
+.wp-env.override.json
