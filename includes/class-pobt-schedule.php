@@ -121,33 +121,81 @@ class Pobt_Schedule {
 	}
 
 	/**
-	 * Converts a datetime-local input value to a UTC timestamp.
+	 * Parses a date/time value into a UTC timestamp.
 	 *
-	 * The value is interpreted in the site timezone. A start time falling in
-	 * a DST gap resolves per PHP's default forward shift, which is acceptable
-	 * for this use case.
+	 * Accepts a Unix timestamp (int or numeric string), an ISO 8601 string with
+	 * an offset (e.g. 2026-12-01T22:00:00Z), or a site-local value in
+	 * Y-m-d\TH:i[:s] / Y-m-d H:i[:s] format, which is interpreted in the site
+	 * timezone. A local time falling in a DST gap resolves per PHP's default
+	 * forward shift, which is acceptable for this use case.
 	 *
-	 * @param mixed $value Posted value in Y-m-d\TH:i format (seconds optional).
+	 * @param mixed $value Value to parse.
 	 * @return int UTC timestamp, or 0 for an empty or invalid value.
 	 */
-	public function sanitize_datetime_local( $value ) {
-		if ( ! is_string( $value ) || '' === trim( $value ) ) {
+	public static function parse_datetime( $value ) {
+		if ( is_int( $value ) || is_float( $value ) ) {
+			return max( 0, (int) $value );
+		}
+
+		if ( ! is_string( $value ) ) {
 			return 0;
 		}
 
 		$value = trim( $value );
 
-		// Some browsers include seconds in datetime-local values.
-		$datetime = DateTimeImmutable::createFromFormat( 'Y-m-d\TH:i:s', $value, wp_timezone() );
-		if ( false === $datetime ) {
-			$datetime = DateTimeImmutable::createFromFormat( 'Y-m-d\TH:i', $value, wp_timezone() );
-		}
-
-		if ( false === $datetime ) {
+		if ( '' === $value ) {
 			return 0;
 		}
 
-		return $datetime->getTimestamp();
+		if ( ctype_digit( $value ) ) {
+			return (int) $value;
+		}
+
+		foreach ( array( 'Y-m-d\TH:i:s', 'Y-m-d\TH:i', 'Y-m-d H:i:s', 'Y-m-d H:i' ) as $format ) {
+			$datetime = DateTimeImmutable::createFromFormat( '!' . $format, $value, wp_timezone() );
+			if ( false !== $datetime && $datetime->format( $format ) === $value ) {
+				return $datetime->getTimestamp();
+			}
+		}
+
+		// ISO 8601 / RFC 3339 with an explicit offset.
+		if ( preg_match( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/i', $value ) ) {
+			try {
+				return ( new DateTimeImmutable( $value ) )->getTimestamp();
+			} catch ( Exception $e ) {
+				return 0;
+			}
+		}
+
+		return 0;
+	}
+
+	/**
+	 * Clears and re-registers the cache-flush cron events at the window
+	 * boundaries.
+	 *
+	 * Best-effort cache purging only; window activation is evaluated lazily
+	 * per request and does not depend on these events.
+	 */
+	public function reschedule_flush_events() {
+		wp_clear_scheduled_hook( 'pobt_flush_caches_event' );
+
+		$start = $this->get_start();
+		$end   = $this->get_end();
+
+		if ( ! $start || ! $end || 'scheduled' !== get_option( 'pobt_mode', 'disabled' ) ) {
+			return;
+		}
+
+		$now = time();
+
+		if ( $start > $now ) {
+			wp_schedule_single_event( $start, 'pobt_flush_caches_event' );
+		}
+
+		if ( $end > $now ) {
+			wp_schedule_single_event( $end, 'pobt_flush_caches_event' );
+		}
 	}
 
 	/**
