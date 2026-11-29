@@ -112,12 +112,12 @@ class Pobt_Rest {
 			'allow_bots'     => array( 'type' => 'boolean' ),
 			'bypass_enabled' => array( 'type' => 'boolean' ),
 			'schedule_start' => array(
-				'type'    => 'integer',
-				'minimum' => 0,
+				'description' => __( 'UTC timestamp, ISO 8601 string, or site-local Y-m-d\\TH:i[:s]. Empty or 0 clears it.', 'planned-outage' ),
+				'type'        => array( 'integer', 'string' ),
 			),
 			'schedule_end'   => array(
-				'type'    => 'integer',
-				'minimum' => 0,
+				'description' => __( 'UTC timestamp, ISO 8601 string, or site-local Y-m-d\\TH:i[:s]. Empty or 0 clears it.', 'planned-outage' ),
+				'type'        => array( 'integer', 'string' ),
 			),
 		);
 	}
@@ -141,10 +141,25 @@ class Pobt_Rest {
 			);
 		}
 
+		$schedule = $this->settings->schedule();
+		$settings = $this->settings->get_all();
+
+		// Dates are converted to the site timezone here so the client never
+		// has to do timezone math.
+		$dates = array(
+			'schedule_start_local'   => $schedule->format_for_input( $settings['schedule_start'] ),
+			'schedule_end_local'     => $schedule->format_for_input( $settings['schedule_end'] ),
+			'schedule_start_display' => $schedule->format_for_display( $settings['schedule_start'] ),
+			'schedule_end_display'   => $schedule->format_for_display( $settings['schedule_end'] ),
+			'enabled_at_display'     => $schedule->format_for_display( $status['enabled_at'] ),
+			'timezone'               => wp_timezone_string(),
+		);
+
 		return rest_ensure_response(
 			array(
-				'settings' => $this->settings->get_all(),
+				'settings' => $settings,
 				'status'   => array_merge(
+					$dates,
 					$status,
 					array(
 						'template_edit_url' => $edit_url,
